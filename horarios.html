@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clases y horarios — JOY Yoga Mendoza</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nerko+One&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---- Page-specific styles for horarios.html only ---- */
+
+    .horarios-page { padding-top: var(--nav-h); }
+
+    /* Page hero */
+    .horarios-hero {
+      padding: 72px 0 56px;
+      background: var(--olive-bg);
+      border-bottom: 1px solid rgba(69,69,69,0.07);
+    }
+    .horarios-hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 80px);
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .horarios-hero__subtitle {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.65;
+      max-width: 520px;
+    }
+
+    /* Class types section */
+    .class-types {
+      padding: 80px 0 100px;
+      background: var(--olive-bg);
+    }
+    .class-types__header { margin-bottom: 48px; }
+    .class-types__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .class-type-card {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .class-type-card__title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.2vw, 26px);
+      color: var(--graphite);
+      line-height: 1.1;
+    }
+    .class-type-card__features {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .class-type-card__features li {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+    }
+    .class-type-card__features li::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: var(--olive);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* Bottom CTA */
+    .horarios-cta {
+      padding: 72px 0;
+      background: var(--graphite);
+      text-align: center;
+    }
+    .horarios-cta__title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.5vw, 40px);
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .horarios-cta__sub {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(248,243,238,0.55);
+      margin-bottom: 32px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .class-types__grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .horarios-hero  { padding: 52px 0 40px; }
+      .class-types    { padding: 64px 0 80px; }
+      .horarios-cta   { padding: 56px 0; }
+      .class-types__grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="horarios-page">
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="JOY Yoga">
+        <svg class="nav__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="nav__logo-path" d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z"/>
+          <path class="nav__logo-path" fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z"/>
+          <path class="nav__logo-path" d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z"/>
+        </svg>
+      </a>
+      <nav class="nav__links">
+        <a href="horarios.html">Clases y horarios</a>
+        <a href="eventos.html">Eventos</a>
+        <a href="espacio.html">Espacio</a>
+        <a href="online.html">Clases online</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <a href="login.html" class="btn btn--sm" id="nav-auth">Acceder</a>
+      <button class="nav__burger" aria-label="Menú" id="burger">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="horarios.html">Clases y horarios</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="espacio.html">Espacio</a>
+      <a href="online.html">Clases online</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a href="login.html" class="btn">Acceder</a>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="horarios-hero">
+    <div class="container">
+      <div class="section-label">JOY Yoga — Mendoza</div>
+      <h1 class="horarios-hero__title">Clases y horarios</h1>
+      <p class="horarios-hero__subtitle">Explorá todas las clases disponibles y encontrá la práctica que mejor se adapte a vos.</p>
+    </div>
+  </section>
+
+  <!-- WEEKLY SCHEDULE — identical structure and classes from index.html -->
+  <section class="schedule" id="horarios">
+    <div class="container">
+
+      <div class="schedule__header">
+        <div>
+          <div class="section-label">Clases presenciales</div>
+          <h2 class="section-title">Horarios semanales</h2>
+        </div>
+        <p class="schedule__subtitle">Reservas por WhatsApp o mail · Cupos limitados</p>
+      </div>
+
+      <div class="week-grid">
+
+        <!-- LUNES -->
+        <div class="day-col">
+          <div class="day-col__header">Lunes</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">07:30</span>
+              <span class="class-card__name">Hatha Yoga</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">18:00</span>
+              <span class="class-card__name">Vinyasa Flow</span>
+              <span class="class-card__teacher">Valentina Cruz</span>
+              <span class="class-card__duration">75 min</span>
+            </div>
+            <div class="class-card">
+              <span class="class-card__time">19:30</span>
+              <span class="class-card__name">Pilates Mat</span>
+              <span class="class-card__teacher">Lucía Romero</span>
+              <span class="class-card__duration">55 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MARTES -->
+        <div class="day-col">
+          <div class="day-col__header">Martes</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">08:00</span>
+              <span class="class-card__name">Meditación guiada</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">17:30</span>
+              <span class="class-card__name">Hatha Yoga</span>
+              <span class="class-card__teacher">Valentina Cruz</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIÉRCOLES -->
+        <div class="day-col">
+          <div class="day-col__header">Miércoles</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">07:30</span>
+              <span class="class-card__name">Vinyasa Flow</span>
+              <span class="class-card__teacher">Valentina Cruz</span>
+              <span class="class-card__duration">75 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">18:00</span>
+              <span class="class-card__name">Pilates Mat</span>
+              <span class="class-card__teacher">Lucía Romero</span>
+              <span class="class-card__duration">55 min</span>
+            </div>
+            <div class="class-card">
+              <span class="class-card__time">19:30</span>
+              <span class="class-card__name">Meditación guiada</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUEVES -->
+        <div class="day-col">
+          <div class="day-col__header">Jueves</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">08:00</span>
+              <span class="class-card__name">Hatha Yoga</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">18:30</span>
+              <span class="class-card__name">Vinyasa Flow</span>
+              <span class="class-card__teacher">Valentina Cruz</span>
+              <span class="class-card__duration">75 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIERNES -->
+        <div class="day-col">
+          <div class="day-col__header">Viernes</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">07:30</span>
+              <span class="class-card__name">Pilates Mat</span>
+              <span class="class-card__teacher">Lucía Romero</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">17:00</span>
+              <span class="class-card__name">Hatha Yoga</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+            <div class="class-card">
+              <span class="class-card__time">19:00</span>
+              <span class="class-card__name">Meditación guiada</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">55 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SÁBADO -->
+        <div class="day-col">
+          <div class="day-col__header">Sábado</div>
+          <div class="day-col__cards">
+            <div class="class-card">
+              <span class="class-card__time">09:00</span>
+              <span class="class-card__name">Vinyasa Flow</span>
+              <span class="class-card__teacher">Valentina Cruz</span>
+              <span class="class-card__duration">90 min</span>
+            </div>
+            <div class="class-card class-card--alt">
+              <span class="class-card__time">11:00</span>
+              <span class="class-card__name">Meditación + Hatha</span>
+              <span class="class-card__teacher">Sofía Martínez</span>
+              <span class="class-card__duration">60 min</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /week-grid -->
+
+      <div class="schedule__footer">
+        <p class="schedule__note">Las reservas se realizan por WhatsApp o mail. Cupos limitados por clase.</p>
+        <a href="https://wa.me/5492615953154?text=Hola!%20Quiero%20reservar%20una%20clase" target="_blank" class="btn">Reservar por WhatsApp</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CLASS TYPES -->
+  <section class="class-types">
+    <div class="container">
+      <div class="class-types__header">
+        <div class="section-label">Disciplinas</div>
+        <h2 class="section-title">Tipos de clases</h2>
+      </div>
+      <div class="class-types__grid">
+
+        <div class="class-type-card">
+          <div class="class-type-card__title">Hatha Yoga</div>
+          <span class="tag tag--level">Principiante · Todos los niveles</span>
+          <ul class="class-type-card__features">
+            <li>Práctica suave y consciente</li>
+            <li>Ideal para principiantes</li>
+            <li>Enfocada en respiración y alineación</li>
+          </ul>
+        </div>
+
+        <div class="class-type-card">
+          <div class="class-type-card__title">Vinyasa Flow</div>
+          <span class="tag tag--level">Intermedio · Avanzado</span>
+          <ul class="class-type-card__features">
+            <li>Secuencia dinámica de movimientos</li>
+            <li>Coordinación con la respiración</li>
+            <li>Intensidad media a alta</li>
+          </ul>
+        </div>
+
+        <div class="class-type-card">
+          <div class="class-type-card__title">Pilates Mat</div>
+          <span class="tag tag--level">Todos los niveles</span>
+          <ul class="class-type-card__features">
+            <li>Fortalecimiento del core</li>
+            <li>Trabajo de postura y estabilidad</li>
+            <li>Bajo impacto</li>
+          </ul>
+        </div>
+
+        <div class="class-type-card">
+          <div class="class-type-card__title">Meditación guiada</div>
+          <span class="tag tag--level">Todos los niveles</span>
+          <ul class="class-type-card__features">
+            <li>Espacio de pausa y conexión</li>
+            <li>Técnicas de respiración y atención</li>
+            <li>Abierto a todos los niveles</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM CTA -->
+  <section class="horarios-cta">
+    <div class="container">
+      <h2 class="horarios-cta__title">¿Listo para empezar?</h2>
+      <p class="horarios-cta__sub">Reservas por WhatsApp · Cupos limitados</p>
+      <a href="https://wa.me/5492615953154" target="_blank" class="btn btn--lg">Reservar por WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <svg class="footer__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z" fill="#F8F3EE"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z" fill="#F8F3EE"/>
+            <path d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z" fill="#F8F3EE"/>
+          </svg>
+        </div>
+        <p class="footer__tagline">Yoga · Pilates · Meditación<br />Mendoza, Argentina</p>
+      </div>
+      <nav class="footer__nav">
+        <div class="footer__nav-col">
+          <div class="footer__nav-title">Práctica</div>
+          <a href="horarios.html">Clases y horarios</a>
+          <a href="eventos.html">Eventos</a>
+          <a href="online.html">Clases online</a>
+        </div>
+        <div class="footer__nav-col">
+          <div class="footer__nav-title">Espacio</div>
+          <a href="espacio.html">Alquilar sala</a>
+          <a href="index.html#contacto">Contacto</a>
+          <a href="https://www.instagram.com/joy___yoga" target="_blank">Instagram</a>
+        </div>
+      </nav>
+      <div class="footer__phrase">
+        "Tu práctica no tiene que ser perfecta,<br />solo presente."
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2025 JOY Yoga. Todos los derechos reservados.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      const heroEl = document.querySelector('.hero');
+      const scrollThreshold = heroEl ? heroEl.offsetHeight * 0.55 : 40;
+      nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold);
+      window.addEventListener('scroll', () => nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold));
+    });
+
+    // Mobile menu
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    burger.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+      burger.classList.toggle('open');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        burger.classList.remove('open');
+      });
+    });
+  </script>
+
+  <!-- Supabase — nav auth state -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      var sb = window.supabase.createClient(
+        'https://xocmwmhxkxxmixtckdsi.supabase.co',
+        'sb_publishable_ey1uJUOMmbVVuntfTtVPpQ_pTJZaI_g'
+      );
+      var navAuth = document.getElementById('nav-auth');
+      sb.auth.getSession().then(function (res) {
+        var session = res.data.session;
+        if (session && session.user) {
+          navAuth.textContent = 'Mi cuenta';
+          navAuth.href = 'cuenta.html';
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>

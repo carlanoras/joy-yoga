@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Gestionar eventos · JOY Yoga</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nerko+One&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    .admin-page { padding-top: var(--nav-h); }
+
+    .admin-main {
+      min-height: calc(100svh - var(--nav-h));
+      padding: 72px 0 100px;
+      background: var(--olive-bg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .admin-wrap {
+      width: 100%;
+      max-width: 560px;
+      padding: 0 24px;
+    }
+    .admin-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 52px);
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .admin-sub {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      margin-bottom: 32px;
+    }
+
+    /* Form card */
+    .admin-card {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+    }
+    .admin-card__title {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 24px;
+    }
+
+    /* Form fields */
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .form-field label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--graphite-mid);
+    }
+    .form-field input,
+    .form-field textarea {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--graphite);
+      background: var(--cream-dark);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color var(--ease), background var(--ease);
+      width: 100%;
+    }
+    .form-field input::placeholder,
+    .form-field textarea::placeholder { color: rgba(106,106,106,0.45); }
+    .form-field input:focus,
+    .form-field textarea:focus { border-color: var(--olive); background: var(--cream); }
+    .form-field textarea { resize: vertical; min-height: 100px; }
+    .form-field input[type="file"] {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--graphite-mid);
+      background: var(--cream-dark);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      width: 100%;
+      cursor: pointer;
+    }
+    .form-field input[type="file"]:focus { outline: none; border-color: var(--olive); }
+
+    /* Feedback */
+    #feedback {
+      display: none;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    #feedback.success { display: block; color: var(--olive); background: rgba(161,175,127,0.12); }
+    #feedback.error   { display: block; color: var(--terracotta); background: rgba(191,82,25,0.08); }
+
+    /* Form action row */
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn--full { width: 100%; justify-content: center; }
+
+    /* Delete confirmation modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(69,69,69,0.45);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 36px 32px;
+      max-width: 380px;
+      width: calc(100% - 48px);
+      box-shadow: 0 8px 40px rgba(69,69,69,0.18);
+    }
+    .modal__title {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 8px;
+    }
+    .modal__body {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+    .modal__actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn--danger {
+      background: var(--terracotta);
+      color: var(--cream);
+      border-color: var(--terracotta);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--graphite-mid);
+      border-color: rgba(69,69,69,0.25);
+    }
+
+    /* Event card image */
+    .event-card__image {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .admin-main { padding: 48px 0 72px; }
+      .admin-card { padding: 28px 20px; }
+      .modal { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body class="admin-page">
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="JOY Yoga">
+        <svg class="nav__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="nav__logo-path" d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z"/>
+          <path class="nav__logo-path" fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z"/>
+          <path class="nav__logo-path" d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z"/>
+        </svg>
+      </a>
+      <nav class="nav__links">
+        <a href="horarios.html">Clases y horarios</a>
+        <a href="eventos.html">Eventos</a>
+        <a href="espacio.html">Espacio</a>
+        <a href="online.html">Clases online</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <a href="cuenta.html" class="btn btn--sm" id="nav-auth">Mi cuenta</a>
+      <button class="nav__burger" aria-label="Menú" id="burger">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="horarios.html">Clases y horarios</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="espacio.html">Espacio</a>
+      <a href="online.html">Clases online</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a href="cuenta.html" class="btn">Mi cuenta</a>
+    </div>
+  </header>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal">
+      <div class="modal__title">Eliminar evento</div>
+      <p class="modal__body">¿Seguro que querés eliminar este evento? Esta acción no se puede deshacer.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--sm btn--ghost" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn--sm btn--danger" id="modal-confirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-wrap">
+
+      <div class="section-label">Admin</div>
+      <h1 class="admin-title">Eventos</h1>
+
+      <!-- LIST VIEW -->
+      <div id="view-list">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+          <p class="admin-sub" style="margin-bottom:0;">Gestioná los eventos desde acá.</p>
+          <button type="button" class="btn btn--sm" id="btn-new-event">+ Nuevo evento</button>
+        </div>
+        <div id="events-list"></div>
+        <p style="margin-top: 20px;">
+          <a href="cuenta.html" style="font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--graphite-mid);">← Volver a mi cuenta</a>
+        </p>
+      </div>
+
+      <!-- FORM VIEW (hidden by default) -->
+      <div id="view-form" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card__title" id="form-title">Nuevo evento</div>
+          <div id="feedback"></div>
+          <form id="event-form" novalidate>
+            <div class="form-field">
+              <label for="event-title">Título</label>
+              <input type="text" id="event-title" placeholder="Nombre del evento" required />
+            </div>
+            <div class="form-field">
+              <label for="event-description">Descripción</label>
+              <textarea id="event-description" placeholder="Descripción del evento"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="event-date">Fecha</label>
+              <input type="date" id="event-date" required />
+            </div>
+            <div class="form-field">
+              <label for="event-duration">Duración</label>
+              <input type="text" id="event-duration" placeholder="Ej: 2 horas" />
+            </div>
+            <div class="form-field">
+              <label for="event-location">Lugar</label>
+              <input type="text" id="event-location" placeholder="Ej: JOY Yoga — Mendoza" />
+            </div>
+            <div class="form-field">
+              <label for="event-price">Valor</label>
+              <input type="text" id="event-price" placeholder="Ej: $3.500" />
+            </div>
+            <div class="form-field">
+              <label for="event-guide">Guía</label>
+              <input type="text" id="event-guide" placeholder="Nombre del docente o guía" />
+            </div>
+            <div class="form-field">
+              <label for="event-image">Imagen</label>
+              <input type="file" id="event-image" accept="image/*" />
+            </div>
+            <div class="form-field">
+              <label for="event-whatsapp-url">Link de inscripción (WhatsApp)</label>
+              <input type="url" id="event-whatsapp-url" placeholder="https://wa.me/..." />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn--full" id="form-submit-btn">Crear evento</button>
+              <button type="button" class="btn btn--sm btn--ghost" id="btn-cancel-form">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+
+      // ── Nav ────────────────────────────────────────────────────────────────
+      const nav        = document.getElementById('nav');
+      const burger     = document.getElementById('burger');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      const heroEl = document.querySelector('.hero');
+      const scrollThreshold = heroEl ? heroEl.offsetHeight * 0.55 : 40;
+      nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold);
+      window.addEventListener('scroll', () => nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold));
+      burger.addEventListener('click', () => { mobileMenu.classList.toggle('open'); burger.classList.toggle('open'); });
+      mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        mobileMenu.classList.remove('open'); burger.classList.remove('open');
+      }));
+
+      // ── Supabase ───────────────────────────────────────────────────────────
+      const sb = window.supabase.createClient(
+        'https://xocmwmhxkxxmixtckdsi.supabase.co',
+        'sb_publishable_ey1uJUOMmbVVuntfTtVPpQ_pTJZaI_g'
+      );
+
+      sb.auth.getSession().then(res => {
+        if (!res.data.session?.user) window.location.href = 'login.html';
+      });
+
+      // ── State ──────────────────────────────────────────────────────────────
+      let editingEventId = null;
+
+      // ── DOM refs ───────────────────────────────────────────────────────────
+      const viewList       = document.getElementById('view-list');
+      const viewForm       = document.getElementById('view-form');
+      const formTitle      = document.getElementById('form-title');
+      const submitBtn      = document.getElementById('form-submit-btn');
+      const eventForm      = document.getElementById('event-form');
+      const feedbackEl     = document.getElementById('feedback');
+      const list           = document.getElementById('events-list');
+      const deleteModal    = document.getElementById('delete-modal');
+
+      // ── Feedback ──────────────────────────────────────────────────────────
+      function showSuccess(msg) { feedbackEl.textContent = msg; feedbackEl.className = 'success'; }
+      function showError(msg)   { feedbackEl.textContent = msg; feedbackEl.className = 'error'; }
+      function clearFeedback()  { feedbackEl.textContent = ''; feedbackEl.className = ''; }
+
+      // ── View switching ─────────────────────────────────────────────────────
+      function showList() {
+        viewList.style.display = 'block';
+        viewForm.style.display = 'none';
+        editingEventId = null;
+        eventForm.reset();
+        clearFeedback();
+        formTitle.textContent = 'Nuevo evento';
+        submitBtn.textContent = 'Crear evento';
+      }
+
+      function showFormCreate() {
+        viewList.style.display = 'none';
+        viewForm.style.display = 'block';
+        editingEventId = null;
+        eventForm.reset();
+        clearFeedback();
+        formTitle.textContent = 'Nuevo evento';
+        submitBtn.textContent = 'Crear evento';
+      }
+
+      function showFormEdit(ev) {
+        viewList.style.display = 'none';
+        viewForm.style.display = 'block';
+        editingEventId = ev.id;
+        clearFeedback();
+        formTitle.textContent = 'Editar evento';
+        submitBtn.textContent = 'Guardar cambios';
+
+        document.getElementById('event-title').value        = ev.title        || '';
+        document.getElementById('event-description').value  = ev.description  || '';
+        document.getElementById('event-date').value         = ev.date         || '';
+        document.getElementById('event-duration').value     = ev.duration     || '';
+        document.getElementById('event-location').value     = ev.location     || '';
+        document.getElementById('event-price').value        = ev.price        || '';
+        document.getElementById('event-guide').value        = ev.guide        || '';
+        document.getElementById('event-whatsapp-url').value = ev.whatsapp_url || '';
+        // image is file input — cannot pre-fill, leave blank
+      }
+
+      document.getElementById('btn-new-event').addEventListener('click', showFormCreate);
+      document.getElementById('btn-cancel-form').addEventListener('click', showList);
+
+      // ── Delete modal ───────────────────────────────────────────────────────
+      let pendingDeleteId = null;
+
+      function openDeleteModal(id) {
+        pendingDeleteId = id;
+        deleteModal.classList.add('open');
+      }
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.remove('open');
+      }
+
+      document.getElementById('modal-cancel').addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', e => { if (e.target === deleteModal) closeDeleteModal(); });
+
+      document.getElementById('modal-confirm').addEventListener('click', async () => {
+        if (!pendingDeleteId) return;
+        const id = pendingDeleteId;
+        closeDeleteModal();
+        const { error } = await sb.from('events').delete().eq('id', id);
+        if (error) { console.error('DELETE ERROR:', error); alert(error.message); return; }
+        await loadEvents();
+      });
+
+      // ── Render ─────────────────────────────────────────────────────────────
+      function renderEvents(events) {
+        if (!events || events.length === 0) {
+          list.innerHTML = '<p style="font-family:var(--font-body);font-size:14px;color:var(--graphite-mid);">No hay eventos aún.</p>';
+          return;
+        }
+        list.innerHTML = events.map(function (ev) {
+          const isFull  = ev.is_full === true;
+          const dateStr = ev.date
+            ? new Date(ev.date + 'T00:00:00').toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })
+            : '—';
+          return '<div style="background:var(--cream);border-radius:var(--radius-lg);padding:24px;margin-bottom:12px;">'
+            + (ev.image_url ? '<img class="event-card__image" src="' + ev.image_url + '" alt="' + ev.title + '" loading="lazy" />' : '')
+            + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">'
+              + '<div>'
+                + '<div style="font-family:var(--font-body);font-size:17px;font-weight:700;color:var(--graphite);margin-bottom:4px;">' + ev.title + '</div>'
+                + '<div style="font-family:var(--font-body);font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--graphite-mid);">'
+                  + dateStr + (ev.location ? ' · ' + ev.location : '') + (ev.price ? ' · ' + ev.price : '')
+                + '</div>'
+              + '</div>'
+              + '<span style="font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;border-radius:20px;'
+                + 'background:' + (isFull ? 'rgba(191,82,25,0.12)' : 'var(--olive-soft)') + ';'
+                + 'color:' + (isFull ? 'var(--terracotta)' : 'var(--graphite)') + ';">'
+                + (isFull ? 'Cupo lleno' : 'Con cupos') + '</span>'
+            + '</div>'
+            + (ev.description ? '<p style="font-family:var(--font-body);font-size:13px;color:var(--graphite-mid);line-height:1.5;margin-bottom:16px;">' + ev.description + '</p>' : '')
+            + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+              + '<button type="button" class="btn btn--sm js-edit"   data-id="' + ev.id + '" style="background:transparent;color:var(--graphite);border-color:rgba(69,69,69,0.25);">Editar</button>'
+              + '<button type="button" class="btn btn--sm js-toggle" data-id="' + ev.id + '" data-full="' + (isFull ? 'true' : 'false') + '" style="background:transparent;color:var(--graphite);border-color:rgba(69,69,69,0.25);">' + (isFull ? 'Marcar con cupos' : 'Marcar cupo lleno') + '</button>'
+              + '<button type="button" class="btn btn--sm js-delete" data-id="' + ev.id + '" style="background:transparent;color:var(--terracotta);border-color:rgba(191,82,25,0.3);">Eliminar</button>'
+            + '</div>'
+          + '</div>';
+        }).join('');
+      }
+
+      // ── Load ───────────────────────────────────────────────────────────────
+      async function loadEvents() {
+        const res = await sb.from('events').select('*').order('date', { ascending: true });
+        if (res.error) {
+          list.innerHTML = '<p style="font-family:var(--font-body);font-size:13px;color:var(--terracotta);">Error al cargar eventos.</p>';
+          return;
+        }
+        renderEvents(res.data);
+      }
+
+      // ── Event delegation (list actions) ────────────────────────────────────
+      list.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const id = btn.dataset.id;
+
+        if (btn.classList.contains('js-delete')) {
+          openDeleteModal(id);
+        }
+
+        if (btn.classList.contains('js-edit')) {
+          const res = await sb.from('events').select('*').eq('id', id).single();
+          if (res.error) { console.error('FETCH ERROR:', res.error); alert(res.error.message); return; }
+          showFormEdit(res.data);
+        }
+
+        if (btn.classList.contains('js-toggle')) {
+          const current = btn.dataset.full === 'true';
+          const { error } = await sb.from('events').update({ is_full: !current }).eq('id', id);
+          if (error) { console.error('TOGGLE ERROR:', error); alert(error.message); return; }
+          await loadEvents();
+        }
+      });
+
+      // ── Form submit (create or update) ────────────────────────────────────
+      eventForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFeedback();
+
+        const title        = document.getElementById('event-title').value.trim();
+        const description  = document.getElementById('event-description').value.trim();
+        const date         = document.getElementById('event-date').value;
+        const duration     = document.getElementById('event-duration').value.trim();
+        const location     = document.getElementById('event-location').value.trim();
+        const price        = document.getElementById('event-price').value.trim();
+        const guide        = document.getElementById('event-guide').value.trim();
+        const whatsapp_url = document.getElementById('event-whatsapp-url').value.trim();
+
+        if (!title || !date) { showError('El título y la fecha son obligatorios.'); return; }
+
+        // Image upload (only if a new file was selected)
+        let image_url = undefined;
+        const file = document.getElementById('event-image').files[0];
+
+        // Image is required when creating a new event
+        if (!editingEventId && !file) { showError('La imagen es obligatoria para crear un evento.'); return; }
+        if (file) {
+          showSuccess('Subiendo imagen...');
+          const fileName = Date.now() + '-' + file.name;
+          const upload = await sb.storage.from('events').upload(fileName, file);
+          if (upload.error) { showError('Error al subir la imagen: ' + upload.error.message); return; }
+          image_url = sb.storage.from('events').getPublicUrl(fileName).data.publicUrl;
+          clearFeedback();
+        }
+
+        const payload = { title, description, date, duration, location, price, guide, whatsapp_url };
+        if (image_url !== undefined) payload.image_url = image_url;
+
+        if (editingEventId) {
+          // UPDATE
+          const { error } = await sb.from('events').update(payload).eq('id', editingEventId);
+          if (error) { console.error('UPDATE ERROR:', error); showError('Error al guardar: ' + error.message); return; }
+          showSuccess('¡Evento actualizado!');
+        } else {
+          // INSERT
+          payload.image_url = image_url || '';
+          const { error } = await sb.from('events').insert(payload);
+          if (error) { console.error('INSERT ERROR:', error); showError('Error al crear el evento: ' + error.message); return; }
+          showSuccess('¡Evento creado correctamente!');
+        }
+
+        await loadEvents();
+        setTimeout(showList, 900);
+      });
+
+      // ── Init ───────────────────────────────────────────────────────────────
+      showList();
+      loadEvents();
+
+    }); // end DOMContentLoaded
+  </script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi cuenta — JOY Yoga Mendoza</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nerko+One&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---- Dashboard styles for cuenta.html only ---- */
+
+    .cuenta-page { padding-top: var(--nav-h); }
+
+    .cuenta-main {
+      min-height: calc(100svh - var(--nav-h));
+      padding: 56px 0 100px;
+      background: var(--olive-bg);
+    }
+
+    .cuenta-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header row */
+    .dash-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .dash-header__titles {}
+    .dash-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 56px);
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .dash-sub {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+    }
+
+    /* Dashboard grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .dash-grid--full { grid-column: 1 / -1; }
+
+    /* Base card */
+    .dash-card {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(69,69,69,0.07);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .dash-card:hover { box-shadow: 0 6px 24px rgba(69,69,69,0.12); transform: translateY(-2px); }
+
+    .dash-card__eyebrow {
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--olive);
+    }
+    .dash-card__title {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 2px;
+    }
+    .dash-card__value {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--graphite);
+      word-break: break-all;
+    }
+    .dash-card__desc {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.55;
+    }
+    .dash-card__footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dash-badge {
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--graphite);
+      background: var(--olive-soft);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* Admin grid — injected by JS inside #admin-panel */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .admin-action-card {
+      background: var(--cream-dark);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+    .admin-action-card:hover { background: #E4DDD4; box-shadow: 0 4px 16px rgba(69,69,69,0.1); transform: translateY(-2px); }
+    .admin-action-card__title {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--graphite);
+    }
+    .admin-action-card__desc {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    /* Logout link style */
+    .dash-logout {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--graphite-mid);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color var(--ease);
+    }
+    .dash-logout:hover { color: var(--terracotta); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .admin-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .cuenta-main  { padding: 40px 0 72px; }
+      .dash-card    { padding: 24px 20px; }
+      .admin-grid   { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="cuenta-page">
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="JOY Yoga">
+        <svg class="nav__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="nav__logo-path" d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z"/>
+          <path class="nav__logo-path" fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z"/>
+          <path class="nav__logo-path" d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z"/>
+        </svg>
+      </a>
+      <nav class="nav__links">
+        <a href="horarios.html">Clases y horarios</a>
+        <a href="eventos.html">Eventos</a>
+        <a href="espacio.html">Espacio</a>
+        <a href="online.html">Clases online</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <a href="login.html" class="btn btn--sm" id="nav-auth">Acceder</a>
+      <button class="nav__burger" aria-label="Menú" id="burger">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="horarios.html">Clases y horarios</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="espacio.html">Espacio</a>
+      <a href="online.html">Clases online</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a href="login.html" class="btn">Acceder</a>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD -->
+  <main class="cuenta-main">
+    <div class="cuenta-wrap">
+
+      <!-- Header -->
+      <div class="dash-header">
+        <div class="dash-header__titles">
+          <div class="section-label">Dashboard</div>
+          <h1 class="dash-title">Mi cuenta</h1>
+          <p class="dash-sub">Bienvenida a tu espacio JOY.</p>
+        </div>
+        <button id="logout" class="dash-logout">Cerrar sesión</button>
+      </div>
+
+      <!-- Dashboard grid -->
+      <div class="dash-grid">
+
+        <!-- Card 1 — User info -->
+        <div class="dash-card">
+          <div class="dash-card__eyebrow">Cuenta</div>
+          <div>
+            <div class="dash-card__title">Tu perfil</div>
+            <div class="dash-card__value" id="user-email">—</div>
+          </div>
+        </div>
+
+        <!-- Card 2 — Practice access -->
+        <div class="dash-card">
+          <div class="dash-card__eyebrow">Práctica</div>
+          <div>
+            <div class="dash-card__title">Tu práctica</div>
+            <p class="dash-card__desc">Accedé a tus clases online y practicá cuando quieras, desde donde estés.</p>
+          </div>
+          <div class="dash-card__footer">
+            <a href="online.html" class="btn btn--sm">Ver clases online</a>
+            <span class="dash-badge">Acceso disponible</span>
+          </div>
+        </div>
+
+        <!-- Admin panel — injected here by JS if admin -->
+        <div id="admin-panel" class="dash-grid--full" style="display:none;"></div>
+
+      </div><!-- /dash-grid -->
+
+    </div>
+  </main>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      const heroEl = document.querySelector('.hero');
+      const scrollThreshold = heroEl ? heroEl.offsetHeight * 0.55 : 40;
+      nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold);
+      window.addEventListener('scroll', () => nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold));
+    });
+
+    // Mobile menu
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    burger.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+      burger.classList.toggle('open');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        burger.classList.remove('open');
+      });
+    });
+
+    // Supabase client
+    const SUPABASE_URL = 'https://xocmwmhxkxxmixtckdsi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ey1uJUOMmbVVuntfTtVPpQ_pTJZaI_g';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Nav auth state
+    const navAuth = document.getElementById('nav-auth');
+    sb.auth.getSession().then(function (res) {
+      var session = res.data.session;
+      if (session && session.user) {
+        navAuth.textContent = 'Mi cuenta';
+        navAuth.href = 'cuenta.html';
+      }
+    });
+
+    // Session guard
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+
+      if (!session || !session.user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const user = session.user;
+      document.getElementById('user-email').textContent = user.email;
+
+      // Admin role detection
+      const userId = user.id;
+      const { data: profile, error } = await sb
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .single();
+
+      if (error) {
+        console.error('[cuenta] profile fetch error:', error.message);
+      } else if (profile.role === 'admin') {
+        console.log('[cuenta] Admin user detected:', user.email);
+
+        const adminPanel = document.getElementById('admin-panel');
+        adminPanel.style.display = 'block';
+        adminPanel.innerHTML = `
+          <div class="dash-card" style="cursor:default;">
+            <div class="dash-card__eyebrow">Administración</div>
+            <div>
+              <div class="dash-card__title">Panel administrador</div>
+              <p class="dash-card__desc">Gestioná el contenido de la web desde acá.</p>
+            </div>
+            <div class="admin-grid">
+              <div class="admin-action-card">
+                <div class="admin-action-card__title">Clases</div>
+                <div class="admin-action-card__desc">Editá los horarios y tipos de clases disponibles.</div>
+                <a href="admin-clases.html" class="btn btn--sm">Editar clases</a>
+              </div>
+              <div class="admin-action-card">
+                <div class="admin-action-card__title">Eventos</div>
+                <div class="admin-action-card__desc">Creá, editá y eliminá eventos especiales.</div>
+                <a href="admin-eventos.html" class="btn btn--sm">Gestionar eventos</a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        console.log('[cuenta] User role:', profile.role);
+      }
+    })();
+
+    // Logout
+    document.getElementById('logout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

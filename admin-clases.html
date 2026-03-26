@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Gestionar clases · JOY Yoga</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nerko+One&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    .admin-page { padding-top: var(--nav-h); }
+
+    .admin-main {
+      min-height: calc(100svh - var(--nav-h));
+      padding: 72px 0 100px;
+      background: var(--olive-bg);
+    }
+
+    /* wider wrap to fit schedule grid */
+    .admin-wrap {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .admin-page-header { margin-bottom: 56px; }
+    .admin-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 52px);
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .admin-sub {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+    }
+
+    /* sections */
+    .admin-section { margin-bottom: 72px; }
+    .admin-section__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .admin-section__title {
+      font-family: var(--font-body);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--graphite);
+    }
+
+    /* form panel */
+    .form-panel {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      margin-bottom: 28px;
+      display: none;
+    }
+    .form-panel.open { display: block; }
+    .form-panel__title {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 20px;
+    }
+
+    /* form fields */
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .form-field label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--graphite-mid);
+    }
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--graphite);
+      background: var(--cream-dark);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color var(--ease), background var(--ease);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .form-field input::placeholder,
+    .form-field textarea::placeholder { color: rgba(106,106,106,0.45); }
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus { border-color: var(--olive); background: var(--cream); }
+    .form-field textarea { resize: vertical; min-height: 90px; }
+    .form-field select { appearance: none; cursor: pointer; }
+
+    .form-row   { display: grid; grid-template-columns: 1fr 1fr;     gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    .feedback-msg {
+      display: none;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .feedback-msg.success { display: block; color: var(--olive);      background: rgba(161,175,127,0.12); }
+    .feedback-msg.error   { display: block; color: var(--terracotta); background: rgba(191,82,25,0.08); }
+
+    .form-actions { display: flex; gap: 12px; margin-top: 4px; }
+    .btn--full    { width: 100%; justify-content: center; }
+    .btn--danger  { background: var(--terracotta); color: var(--cream); border-color: var(--terracotta); }
+    .btn--ghost   { background: transparent; color: var(--graphite-mid); border-color: rgba(69,69,69,0.25); }
+
+    /* ── Weekly schedule grid ── */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .schedule-day-col { min-width: 118px; }
+    .schedule-day-label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--graphite-mid);
+      padding: 6px 4px 10px;
+      border-bottom: 1.5px solid rgba(69,69,69,0.1);
+      margin-bottom: 10px;
+    }
+    .schedule-empty {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: rgba(106,106,106,0.35);
+      padding: 10px 4px;
+      font-style: italic;
+    }
+
+    /* schedule card */
+    .sched-card {
+      background: var(--cream);
+      border-radius: 12px;
+      padding: 11px 12px 10px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .sched-card__time {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--olive);
+      margin-bottom: 3px;
+    }
+    .sched-card__name {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--graphite);
+      line-height: 1.3;
+      margin-bottom: 2px;
+      padding-right: 22px;
+    }
+    .sched-card__teacher {
+      font-family: var(--font-body);
+      font-size: 11px;
+      color: var(--graphite-mid);
+    }
+    .sched-card__level {
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-top: 3px;
+    }
+
+    /* 3-dot menu */
+    .sched-menu-btn {
+      position: absolute;
+      top: 7px;
+      right: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--graphite-mid);
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sched-menu-btn:hover { background: rgba(69,69,69,0.08); color: var(--graphite); }
+
+    .sched-dropdown {
+      display: none;
+      position: absolute;
+      top: 26px;
+      right: 4px;
+      background: var(--cream);
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(69,69,69,0.16);
+      z-index: 100;
+      min-width: 108px;
+      overflow: hidden;
+    }
+    .sched-dropdown.open { display: block; }
+    .sched-dropdown button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--graphite);
+      background: none;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sched-dropdown button:hover { background: var(--cream-dark); }
+    .sched-dropdown button.danger { color: var(--terracotta); }
+
+    /* ── Classes list ── */
+    .classes-list { display: flex; flex-direction: column; gap: 10px; }
+    .class-card {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .class-card__name {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 3px;
+    }
+    .class-card__meta {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--graphite-mid);
+    }
+    .class-card__actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* ── Modals ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(69,69,69,0.45);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 36px 32px;
+      max-width: 380px;
+      width: calc(100% - 48px);
+      box-shadow: 0 8px 40px rgba(69,69,69,0.18);
+    }
+    .modal__title {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--graphite);
+      margin-bottom: 8px;
+    }
+    .modal__body {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--graphite-mid);
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+    .modal__actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .schedule-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .schedule-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .admin-main  { padding: 48px 0 72px; }
+      .form-panel  { padding: 24px 20px; }
+      .modal       { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body class="admin-page">
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="JOY Yoga">
+        <svg class="nav__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="nav__logo-path" d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z"/>
+          <path class="nav__logo-path" fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z"/>
+          <path class="nav__logo-path" d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z"/>
+        </svg>
+      </a>
+      <nav class="nav__links">
+        <a href="horarios.html">Clases y horarios</a>
+        <a href="eventos.html">Eventos</a>
+        <a href="espacio.html">Espacio</a>
+        <a href="online.html">Clases online</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <a href="cuenta.html" class="btn btn--sm" id="nav-auth">Mi cuenta</a>
+      <button class="nav__burger" aria-label="Menú" id="burger">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="horarios.html">Clases y horarios</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="espacio.html">Espacio</a>
+      <a href="online.html">Clases online</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a href="cuenta.html" class="btn">Mi cuenta</a>
+    </div>
+  </header>
+
+  <!-- MODAL: delete schedule -->
+  <div class="modal-backdrop" id="modal-del-sched">
+    <div class="modal">
+      <div class="modal__title">Eliminar horario</div>
+      <p class="modal__body">¿Seguro que querés eliminar este horario? Esta acción no se puede deshacer.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--sm btn--ghost" id="mds-cancel">Cancelar</button>
+        <button type="button" class="btn btn--sm btn--danger" id="mds-confirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: delete class -->
+  <div class="modal-backdrop" id="modal-del-class">
+    <div class="modal">
+      <div class="modal__title">Eliminar clase</div>
+      <p class="modal__body">¿Seguro que querés eliminar esta clase? Esta acción no se puede deshacer.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--sm btn--ghost" id="mdc-cancel">Cancelar</button>
+        <button type="button" class="btn btn--sm btn--danger" id="mdc-confirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-wrap">
+
+      <!-- Page header -->
+      <div class="admin-page-header">
+        <div class="section-label">Admin</div>
+        <h1 class="admin-title">Clases</h1>
+        <p class="admin-sub">Gestioná los horarios semanales y los tipos de clases.</p>
+      </div>
+
+      <!-- ═══════════════════════════════
+           SECCIÓN 1 — HORARIOS SEMANALES
+      ═══════════════════════════════ -->
+      <section class="admin-section">
+        <div class="admin-section__header">
+          <div class="admin-section__title">Horarios semanales</div>
+          <button type="button" class="btn btn--sm" id="btn-new-sched">+ Añadir horario</button>
+        </div>
+
+        <!-- Schedule form panel -->
+        <div class="form-panel" id="sched-form-panel">
+          <div class="form-panel__title" id="sched-form-title">Nuevo horario</div>
+          <div class="feedback-msg" id="sched-feedback"></div>
+          <form id="sched-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="sch-name">Nombre de la clase</label>
+                <input type="text" id="sch-name" placeholder="Ej: Hatha Flow" required />
+              </div>
+              <div class="form-field">
+                <label for="sch-teacher">Profesora</label>
+                <input type="text" id="sch-teacher" placeholder="Nombre de la profesora" />
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-field">
+                <label for="sch-day">Día</label>
+                <select id="sch-day" required>
+                  <option value="">— Día —</option>
+                  <option>Lunes</option><option>Martes</option><option>Miércoles</option>
+                  <option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="sch-time">Hora</label>
+                <input type="time" id="sch-time" required />
+              </div>
+              <div class="form-field">
+                <label for="sch-duration">Duración</label>
+                <input type="text" id="sch-duration" placeholder="Ej: 60 min" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="sch-level">Nivel</label>
+              <select id="sch-level">
+                <option value="">— Todos los niveles —</option>
+                <option>Principiante</option><option>Intermedio</option>
+                <option>Avanzado</option><option>Todos los niveles</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="sched-submit-btn">Crear horario</button>
+              <button type="button" class="btn btn--ghost" id="btn-cancel-sched">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Weekly grid -->
+        <div class="schedule-grid" id="schedule-grid"></div>
+      </section>
+
+      <!-- ═══════════════════════════════
+           SECCIÓN 2 — CLASES (INFO)
+      ═══════════════════════════════ -->
+      <section class="admin-section">
+        <div class="admin-section__header">
+          <div class="admin-section__title">Clases</div>
+          <button type="button" class="btn btn--sm" id="btn-new-class">+ Crear clase</button>
+        </div>
+
+        <!-- Class form panel -->
+        <div class="form-panel" id="class-form-panel">
+          <div class="form-panel__title" id="class-form-title">Nueva clase</div>
+          <div class="feedback-msg" id="class-feedback"></div>
+          <form id="class-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cls-name">Nombre</label>
+                <input type="text" id="cls-name" placeholder="Ej: Vinyasa Flow" required />
+              </div>
+              <div class="form-field">
+                <label for="cls-level">Nivel</label>
+                <select id="cls-level">
+                  <option value="">— Todos los niveles —</option>
+                  <option>Principiante</option><option>Intermedio</option>
+                  <option>Avanzado</option><option>Todos los niveles</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="cls-description">Descripción</label>
+              <textarea id="cls-description" placeholder="Descripción breve de la clase"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="class-submit-btn">Crear clase</button>
+              <button type="button" class="btn btn--ghost" id="btn-cancel-class">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Classes list -->
+        <div class="classes-list" id="classes-list"></div>
+      </section>
+
+      <p style="margin-top: 8px;">
+        <a href="cuenta.html" style="font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--graphite-mid);">← Volver a mi cuenta</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  window.addEventListener('DOMContentLoaded', function () {
+
+    // ── Nav ────────────────────────────────────────────────────────────────
+    const nav        = document.getElementById('nav');
+    const burger     = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    window.addEventListener('scroll', () => nav.classList.toggle('nav--scrolled', window.scrollY > 60));
+    burger.addEventListener('click', () => { mobileMenu.classList.toggle('open'); burger.classList.toggle('open'); });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.classList.remove('open'); burger.classList.remove('open');
+    }));
+
+    // ── Supabase ───────────────────────────────────────────────────────────
+    const sb = window.supabase.createClient(
+      'https://xocmwmhxkxxmixtckdsi.supabase.co',
+      'sb_publishable_ey1uJUOMmbVVuntfTtVPpQ_pTJZaI_g'
+    );
+    sb.auth.getSession().then(res => {
+      if (!res.data.session?.user) window.location.href = 'login.html';
+    });
+
+    // ── Constants ──────────────────────────────────────────────────────────
+    const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+    // ── State ──────────────────────────────────────────────────────────────
+    let editingScheduleId = null;
+    let editingClassId    = null;
+    let pendingDelSchedId = null;
+    let pendingDelClassId = null;
+
+    // ── Feedback helpers ───────────────────────────────────────────────────
+    function fb(el, type, msg) { el.textContent = msg; el.className = 'feedback-msg ' + type; }
+    function clearFb(el)       { el.textContent = '';  el.className = 'feedback-msg'; }
+
+    function fmtTime(t) {
+      if (!t) return '';
+      const [h, m] = t.split(':');
+      return parseInt(h, 10) + ':' + m;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  SCHEDULES
+    // ══════════════════════════════════════════════════════════════════════
+    const schedFormPanel = document.getElementById('sched-form-panel');
+    const schedFormTitle = document.getElementById('sched-form-title');
+    const schedForm      = document.getElementById('sched-form');
+    const schedSubmitBtn = document.getElementById('sched-submit-btn');
+    const schedFeedback  = document.getElementById('sched-feedback');
+    const scheduleGrid   = document.getElementById('schedule-grid');
+
+    function openSchedForm(mode) {
+      schedFormPanel.classList.add('open');
+      clearFb(schedFeedback);
+      if (mode === 'create') {
+        schedFormTitle.textContent = 'Nuevo horario';
+        schedSubmitBtn.textContent = 'Crear horario';
+        schedForm.reset();
+        editingScheduleId = null;
+      }
+      schedFormPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function closeSchedForm() {
+      schedFormPanel.classList.remove('open');
+      schedForm.reset();
+      editingScheduleId = null;
+      clearFb(schedFeedback);
+    }
+
+    document.getElementById('btn-new-sched').addEventListener('click',    () => openSchedForm('create'));
+    document.getElementById('btn-cancel-sched').addEventListener('click', closeSchedForm);
+
+    // render
+    function renderGrid(schedules) {
+      scheduleGrid.innerHTML = DAYS.map(day => {
+        const items = schedules
+          .filter(s => s.day === day)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        const cards = items.length ? items.map(s =>
+          `<div class="sched-card" data-id="${s.id}">
+            <div class="sched-card__time">${fmtTime(s.time)}${s.duration ? ' · ' + s.duration : ''}</div>
+            <div class="sched-card__name">${s.class_name}</div>
+            ${s.teacher ? `<div class="sched-card__teacher">${s.teacher}</div>` : ''}
+            ${s.level   ? `<div class="sched-card__level">${s.level}</div>`     : ''}
+            <button class="sched-menu-btn js-sched-menu" data-id="${s.id}" aria-label="Opciones">⋮</button>
+            <div class="sched-dropdown" id="dd-${s.id}">
+              <button class="js-sched-edit" data-id="${s.id}">Editar</button>
+              <button class="js-sched-del danger" data-id="${s.id}">Eliminar</button>
+            </div>
+          </div>`
+        ).join('') : '<div class="schedule-empty">—</div>';
+
+        return `<div class="schedule-day-col">
+          <div class="schedule-day-label">${day}</div>
+          ${cards}
+        </div>`;
+      }).join('');
+    }
+
+    async function loadSchedules() {
+      const { data, error } = await sb.from('class_schedules').select('*');
+      if (error) { console.error('LOAD SCHEDULES:', error); return; }
+      renderGrid(data || []);
+    }
+
+    // grid delegation
+    scheduleGrid.addEventListener('click', async e => {
+      // 3-dot toggle
+      const menuBtn = e.target.closest('.js-sched-menu');
+      if (menuBtn) {
+        e.stopPropagation();
+        const id = menuBtn.dataset.id;
+        document.querySelectorAll('.sched-dropdown.open').forEach(d => {
+          if (d.id !== 'dd-' + id) d.classList.remove('open');
+        });
+        document.getElementById('dd-' + id)?.classList.toggle('open');
+        return;
+      }
+      // edit
+      const editBtn = e.target.closest('.js-sched-edit');
+      if (editBtn) {
+        closeAllDropdowns();
+        const { data, error } = await sb.from('class_schedules').select('*').eq('id', editBtn.dataset.id).single();
+        if (error) { console.error(error); return; }
+        openSchedForm('edit');
+        editingScheduleId = data.id;
+        schedFormTitle.textContent = 'Editar horario';
+        schedSubmitBtn.textContent = 'Guardar cambios';
+        document.getElementById('sch-name').value     = data.class_name || '';
+        document.getElementById('sch-teacher').value  = data.teacher    || '';
+        document.getElementById('sch-day').value      = data.day        || '';
+        document.getElementById('sch-time').value     = data.time       || '';
+        document.getElementById('sch-duration').value = data.duration   || '';
+        document.getElementById('sch-level').value    = data.level      || '';
+        return;
+      }
+      // delete
+      const delBtn = e.target.closest('.js-sched-del');
+      if (delBtn) {
+        closeAllDropdowns();
+        pendingDelSchedId = delBtn.dataset.id;
+        document.getElementById('modal-del-sched').classList.add('open');
+      }
+    });
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.sched-dropdown.open').forEach(d => d.classList.remove('open'));
+    }
+    document.addEventListener('click', closeAllDropdowns);
+
+    // delete modal — schedules
+    const modalDelSched = document.getElementById('modal-del-sched');
+    document.getElementById('mds-cancel').addEventListener('click', () => {
+      pendingDelSchedId = null; modalDelSched.classList.remove('open');
+    });
+    modalDelSched.addEventListener('click', e => {
+      if (e.target === modalDelSched) { pendingDelSchedId = null; modalDelSched.classList.remove('open'); }
+    });
+    document.getElementById('mds-confirm').addEventListener('click', async () => {
+      if (!pendingDelSchedId) return;
+      const id = pendingDelSchedId;
+      pendingDelSchedId = null;
+      modalDelSched.classList.remove('open');
+      const { error } = await sb.from('class_schedules').delete().eq('id', id);
+      if (error) { console.error('DELETE SCHED:', error); return; }
+      await loadSchedules();
+    });
+
+    // form submit
+    schedForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearFb(schedFeedback);
+
+      const class_name = document.getElementById('sch-name').value.trim();
+      const teacher    = document.getElementById('sch-teacher').value.trim();
+      const day        = document.getElementById('sch-day').value;
+      const time       = document.getElementById('sch-time').value;
+      const duration   = document.getElementById('sch-duration').value.trim();
+      const level      = document.getElementById('sch-level').value;
+
+      if (!class_name || !day || !time) {
+        fb(schedFeedback, 'error', 'Nombre, día y hora son obligatorios.'); return;
+      }
+
+      const payload = { class_name, teacher, day, time, duration, level };
+
+      if (editingScheduleId) {
+        const { error } = await sb.from('class_schedules').update(payload).eq('id', editingScheduleId);
+        if (error) { fb(schedFeedback, 'error', 'Error al guardar: ' + error.message); return; }
+        fb(schedFeedback, 'success', '¡Horario actualizado!');
+      } else {
+        const { error } = await sb.from('class_schedules').insert(payload);
+        if (error) { fb(schedFeedback, 'error', 'Error al crear: ' + error.message); return; }
+        fb(schedFeedback, 'success', '¡Horario creado!');
+      }
+
+      await loadSchedules();
+      setTimeout(closeSchedForm, 800);
+    });
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  CLASSES
+    // ══════════════════════════════════════════════════════════════════════
+    const classFormPanel = document.getElementById('class-form-panel');
+    const classFormTitle = document.getElementById('class-form-title');
+    const classForm      = document.getElementById('class-form');
+    const classSubmitBtn = document.getElementById('class-submit-btn');
+    const classFeedback  = document.getElementById('class-feedback');
+    const classesList    = document.getElementById('classes-list');
+
+    function openClassForm(mode) {
+      classFormPanel.classList.add('open');
+      clearFb(classFeedback);
+      if (mode === 'create') {
+        classFormTitle.textContent = 'Nueva clase';
+        classSubmitBtn.textContent = 'Crear clase';
+        classForm.reset();
+        editingClassId = null;
+      }
+      classFormPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function closeClassForm() {
+      classFormPanel.classList.remove('open');
+      classForm.reset();
+      editingClassId = null;
+      clearFb(classFeedback);
+    }
+
+    document.getElementById('btn-new-class').addEventListener('click',    () => openClassForm('create'));
+    document.getElementById('btn-cancel-class').addEventListener('click', closeClassForm);
+
+    function renderClasses(classes) {
+      if (!classes || classes.length === 0) {
+        classesList.innerHTML = '<p style="font-family:var(--font-body);font-size:14px;color:var(--graphite-mid);">No hay clases aún.</p>';
+        return;
+      }
+      classesList.innerHTML = classes.map(cl => {
+        const desc = cl.description
+          ? cl.description.substring(0, 90) + (cl.description.length > 90 ? '…' : '')
+          : '';
+        const meta = [cl.level, desc].filter(Boolean).join(' · ');
+        return `<div class="class-card" data-id="${cl.id}">
+          <div>
+            <div class="class-card__name">${cl.name}</div>
+            ${meta ? `<div class="class-card__meta">${meta}</div>` : ''}
+          </div>
+          <div class="class-card__actions">
+            <button type="button" class="btn btn--sm btn--ghost js-cls-edit" data-id="${cl.id}">Editar</button>
+            <button type="button" class="btn btn--sm js-cls-del" data-id="${cl.id}" style="background:transparent;color:var(--terracotta);border-color:rgba(191,82,25,0.3);">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadClasses() {
+      const { data, error } = await sb.from('classes').select('*').order('name');
+      if (error) { console.error('LOAD CLASSES:', error); return; }
+      renderClasses(data || []);
+    }
+
+    // list delegation
+    classesList.addEventListener('click', async e => {
+      const editBtn = e.target.closest('.js-cls-edit');
+      if (editBtn) {
+        const { data, error } = await sb.from('classes').select('*').eq('id', editBtn.dataset.id).single();
+        if (error) { console.error(error); return; }
+        openClassForm('edit');
+        editingClassId = data.id;
+        classFormTitle.textContent = 'Editar clase';
+        classSubmitBtn.textContent = 'Guardar cambios';
+        document.getElementById('cls-name').value        = data.name        || '';
+        document.getElementById('cls-level').value       = data.level       || '';
+        document.getElementById('cls-description').value = data.description || '';
+        return;
+      }
+      const delBtn = e.target.closest('.js-cls-del');
+      if (delBtn) {
+        pendingDelClassId = delBtn.dataset.id;
+        document.getElementById('modal-del-class').classList.add('open');
+      }
+    });
+
+    // delete modal — classes
+    const modalDelClass = document.getElementById('modal-del-class');
+    document.getElementById('mdc-cancel').addEventListener('click', () => {
+      pendingDelClassId = null; modalDelClass.classList.remove('open');
+    });
+    modalDelClass.addEventListener('click', e => {
+      if (e.target === modalDelClass) { pendingDelClassId = null; modalDelClass.classList.remove('open'); }
+    });
+    document.getElementById('mdc-confirm').addEventListener('click', async () => {
+      if (!pendingDelClassId) return;
+      const id = pendingDelClassId;
+      pendingDelClassId = null;
+      modalDelClass.classList.remove('open');
+      const { error } = await sb.from('classes').delete().eq('id', id);
+      if (error) { console.error('DELETE CLASS:', error); return; }
+      await loadClasses();
+    });
+
+    // form submit
+    classForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearFb(classFeedback);
+
+      const name        = document.getElementById('cls-name').value.trim();
+      const level       = document.getElementById('cls-level').value;
+      const description = document.getElementById('cls-description').value.trim();
+
+      if (!name) { fb(classFeedback, 'error', 'El nombre es obligatorio.'); return; }
+
+      const payload = { name, level, description };
+
+      if (editingClassId) {
+        const { error } = await sb.from('classes').update(payload).eq('id', editingClassId);
+        if (error) { fb(classFeedback, 'error', 'Error al guardar: ' + error.message); return; }
+        fb(classFeedback, 'success', '¡Clase actualizada!');
+      } else {
+        const { error } = await sb.from('classes').insert(payload);
+        if (error) { fb(classFeedback, 'error', 'Error al crear: ' + error.message); return; }
+        fb(classFeedback, 'success', '¡Clase creada!');
+      }
+
+      await loadClasses();
+      setTimeout(closeClassForm, 800);
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────
+    loadSchedules();
+    loadClasses();
+
+  }); // end DOMContentLoaded
+  </script>
+</body>
+</html>

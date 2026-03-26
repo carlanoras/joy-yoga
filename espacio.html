@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Espacio — JOY Yoga Mendoza</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nerko+One&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---- Page-specific styles for espacio.html only ---- */
+
+    .espacio-page { padding-top: var(--nav-h); }
+
+    /* Page hero */
+    .espacio-hero {
+      padding: 72px 0 56px;
+      background: var(--cream);
+      border-bottom: 1px solid rgba(69,69,69,0.07);
+    }
+    .espacio-hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 80px);
+      color: var(--graphite);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .espacio-hero__subtitle {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.65;
+      max-width: 560px;
+      margin-bottom: 16px;
+    }
+    .espacio-hero__text {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--graphite-mid);
+      line-height: 1.6;
+      max-width: 480px;
+    }
+
+    /* Main visual — full-width editorial image */
+    .espacio-visual {
+      background: var(--graphite);
+      overflow: hidden;
+    }
+    .espacio-visual__img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(20%);
+      opacity: 0.85;
+      display: block;
+    }
+    @media (max-width: 768px) {
+      .espacio-visual__img { height: 320px; }
+    }
+    @media (max-width: 480px) {
+      .espacio-visual__img { height: 240px; }
+    }
+
+    /* Rooms section — reuses space__ classes from styles.css */
+    .espacio-rooms {
+      padding: 100px 0;
+      background: #E3DDCF;
+    }
+    .space__room--alt { background: #C8D0AE; }
+    .espacio-rooms__header { margin-bottom: 56px; }
+
+    /* Room row layout: image left, content right — mirrors homepage space__layout */
+    .espacio-room-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
+      margin-bottom: 72px;
+    }
+    .espacio-room-row:last-child { margin-bottom: 0; }
+    .espacio-room-row--reverse { direction: rtl; }
+    .espacio-room-row--reverse > * { direction: ltr; }
+
+    .espacio-room-img {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .espacio-room-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(15%);
+      transition: transform 0.6s ease;
+    }
+    .espacio-room-row:hover .espacio-room-img img { transform: scale(1.03); }
+
+    /* Availability bar */
+    .espacio-availability {
+      padding: 40px 0;
+      background: var(--olive-bg);
+      border-top: 1px solid rgba(69,69,69,0.07);
+      border-bottom: 1px solid rgba(69,69,69,0.07);
+    }
+    .espacio-availability__inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .espacio-availability__label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--olive);
+    }
+    .espacio-availability__val {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--graphite);
+    }
+
+    /* CTA section */
+    .espacio-cta {
+      padding: 80px 0;
+      background: var(--graphite);
+      text-align: center;
+    }
+    .espacio-cta__title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 46px);
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .espacio-cta__sub {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(248,243,238,0.55);
+      margin-bottom: 32px;
+    }
+
+    /* Room image slider */
+    .room-slider {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .room-slider__track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+    .room-slider__slide {
+      flex: 0 0 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .room-slider__slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(15%);
+      display: block;
+    }
+    .room-slider__arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(248,243,238,0.9);
+      border: none;
+      border-radius: 50%;
+      width: 36px; height: 36px;
+      font-size: 14px;
+      color: var(--graphite);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--ease), opacity var(--ease);
+      z-index: 2;
+    }
+    .room-slider__arrow:hover { background: var(--cream); opacity: 0.95; }
+    .room-slider__arrow--prev { left: 12px; }
+    .room-slider__arrow--next { right: 12px; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .espacio-room-row { grid-template-columns: 1fr; gap: 36px; }
+      .espacio-room-row--reverse { direction: ltr; }
+    }
+    @media (max-width: 480px) {
+      .espacio-hero   { padding: 52px 0 40px; }
+      .espacio-rooms  { padding: 72px 0; }
+      .espacio-cta    { padding: 64px 0; }
+      .espacio-room-row { margin-bottom: 56px; }
+    }
+  </style>
+</head>
+<body class="espacio-page">
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="JOY Yoga">
+        <svg class="nav__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="nav__logo-path" d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z"/>
+          <path class="nav__logo-path" fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z"/>
+          <path class="nav__logo-path" d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z"/>
+        </svg>
+      </a>
+      <nav class="nav__links">
+        <a href="horarios.html">Clases y horarios</a>
+        <a href="eventos.html">Eventos</a>
+        <a href="espacio.html">Espacio</a>
+        <a href="online.html">Clases online</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <a href="login.html" class="btn btn--sm" id="nav-auth">Acceder</a>
+      <button class="nav__burger" aria-label="Menú" id="burger">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="mobileMenu">
+      <a href="horarios.html">Clases y horarios</a>
+      <a href="eventos.html">Eventos</a>
+      <a href="espacio.html">Espacio</a>
+      <a href="online.html">Clases online</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a href="login.html" class="btn">Acceder</a>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="espacio-hero">
+    <div class="container">
+      <div class="section-label">JOY Yoga — Mendoza</div>
+      <h1 class="espacio-hero__title">El espacio</h1>
+      <p class="espacio-hero__subtitle">Un lugar disponible para dar talleres, clases o encuentros en un entorno natural y cuidado.</p>
+      <p class="espacio-hero__text">JOY es un espacio pensado para compartir, enseñar y crear experiencias. Disponible por hora o por día.</p>
+    </div>
+  </section>
+
+  <!-- ROOMS SECTION -->
+  <section class="espacio-rooms">
+    <div class="container">
+
+      <div class="espacio-rooms__header">
+        <div class="section-label">Salas</div>
+        <h2 class="section-title">Salas disponibles</h2>
+      </div>
+
+      <!-- SALA RAÍZ -->
+      <div class="espacio-room-row">
+        <div class="espacio-room-img">
+          <div class="room-slider" id="slider-raiz">
+            <div class="room-slider__track">
+              <div class="room-slider__slide"><img src="images/space1.png" alt="Sala Raíz — vista 1" /></div>
+              <div class="room-slider__slide"><img src="images/space2.png" alt="Sala Raíz — vista 2" /></div>
+              <div class="room-slider__slide"><img src="images/space3.png" alt="Sala Raíz — vista 3" /></div>
+            </div>
+            <button class="room-slider__arrow room-slider__arrow--prev" aria-label="Anterior">&#8592;</button>
+            <button class="room-slider__arrow room-slider__arrow--next" aria-label="Siguiente">&#8594;</button>
+          </div>
+        </div>
+        <div class="space__rooms" style="opacity:1; transform:none;">
+          <div class="space__room">
+            <div class="space__room-header">
+              <h3 class="space__room-name">Sala Raíz</h3>
+              <span class="tag tag--level">Hasta 20 personas</span>
+            </div>
+            <p class="space__room-desc">Sala que conecta con la galería exterior y el jardín. Un espacio amplio, luminoso y abierto a la naturaleza.</p>
+            <ul class="space__room-features">
+              <li>Mats, bloques y cintas</li>
+              <li>Sistema de sonido</li>
+              <li>Mesas disponibles</li>
+              <li>Vestuario y baños</li>
+            </ul>
+          </div>
+          <a href="https://wa.me/5492615953154?text=Hola!%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20la%20Sala%20Ra%C3%ADz" target="_blank" class="btn btn--sm">Solicitar más info</a>
+        </div>
+      </div>
+
+      <!-- SALA AURA -->
+      <div class="espacio-room-row espacio-room-row--reverse">
+        <div class="espacio-room-img">
+          <div class="room-slider" id="slider-aura">
+            <div class="room-slider__track">
+              <div class="room-slider__slide"><img src="images/space3.png" alt="Sala Aura — vista 1" /></div>
+              <div class="room-slider__slide"><img src="images/space2.png" alt="Sala Aura — vista 2" /></div>
+              <div class="room-slider__slide"><img src="images/space1.png" alt="Sala Aura — vista 3" /></div>
+            </div>
+            <button class="room-slider__arrow room-slider__arrow--prev" aria-label="Anterior">&#8592;</button>
+            <button class="room-slider__arrow room-slider__arrow--next" aria-label="Siguiente">&#8594;</button>
+          </div>
+        </div>
+        <div class="space__rooms" style="opacity:1; transform:none;">
+          <div class="space__room space__room--alt">
+            <div class="space__room-header">
+              <h3 class="space__room-name">Sala Aura</h3>
+              <span class="tag tag--level">Hasta 8 personas</span>
+            </div>
+            <p class="space__room-desc">Una sala más privada, ideal para encuentros íntimos, sesiones o grupos reducidos.</p>
+            <ul class="space__room-features">
+              <li>Equipamiento completo</li>
+              <li>Sistema de sonido</li>
+              <li>Mesas disponibles</li>
+              <li>Ambiente cálido e íntimo</li>
+            </ul>
+          </div>
+          <a href="https://wa.me/5492615953154?text=Hola!%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20la%20Sala%20Aura" target="_blank" class="btn btn--sm">Solicitar más info</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AVAILABILITY -->
+  <div class="espacio-availability">
+    <div class="container">
+      <div class="espacio-availability__inner">
+        <span class="espacio-availability__label">Disponibilidad</span>
+        <span class="espacio-availability__val">Lunes a sábado · 7:00 a 21:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="espacio-cta">
+    <div class="container">
+      <h2 class="espacio-cta__title">¿Querés usar el espacio?</h2>
+      <p class="espacio-cta__sub">Consultanos por disponibilidad, precios y condiciones.</p>
+      <a href="https://wa.me/5492615953154?text=Hola!%20Quiero%20consultar%20disponibilidad%20del%20espacio" target="_blank" class="btn btn--lg">Consultar por WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <svg class="footer__logo-svg" width="293" height="176" viewBox="0 0 293 176" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M258.585 163.869C258.585 171.424 237.766 170.731 235.877 170.731C233.989 170.731 216.97 174.603 221.314 156.378C223.82 141.888 225.28 146.368 230.946 103.685C234.029 80.4604 215.27 38.5279 200.521 23.4188C189.882 11.9492 185.364 6.84452 183.476 4.5851C182.577 3.50965 183.069 2.62665 184.464 2.48897C193.479 1.59912 226.193 0.420578 227.945 3.43078C229.942 6.86156 230.634 70.0992 244.61 70.0992C258 70.0992 274.51 10.435 281.518 0.947961C282.025 0.261826 282.847 -0.00165893 283.697 0.0596091C285.267 0.172625 288.059 0.499913 291.07 1.44772C295.668 2.89544 290.987 25.8826 282.382 48.5688C276.164 64.9621 258.587 85.5925 247.835 99.9791C247.573 100.331 247.375 100.7 247.29 101.131C245.175 111.828 258.585 156.469 258.585 163.869Z" fill="#F8F3EE"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M212.68 102.516C210.67 144.73 181.266 166.038 147.951 169.255C132.609 171.442 106.061 170.958 88.265 170.634C83.1612 170.541 78.7773 170.461 75.5841 170.461C73.7907 170.461 72.7855 170.446 72.3675 170.239C71.668 169.477 72.3317 168.639 73.6519 166.973C76.1255 163.85 80.9036 157.819 83.3379 143.926C84.6268 137.169 83.6373 127.363 82.5405 116.494C81.5803 106.979 80.5379 96.6483 80.8702 86.8362C82.9261 26.1279 101.651 3.61376 140.313 3.61328C176.918 3.61283 212.68 60.2954 212.68 102.516ZM149.423 152.534C182.497 146.035 185.617 128.171 178.037 95.2784C170.457 62.3856 145.832 25.544 122.546 30.6713C99.26 35.7986 87.2173 68.032 94.7971 100.925C102.377 133.818 128.758 156.595 149.423 152.534Z" fill="#F8F3EE"/>
+            <path d="M42.8386 133.903C42.8386 112.184 46.2563 31.5411 46.8072 24.9303C47.356 18.3445 33.6877 21.3185 6.88116 18.3531C6.6815 18.331 6.47748 18.2967 6.28998 18.2246C3.19972 17.0366 3.57715 11.4118 4.31063 7.74411C5.06608 3.96665 26.8152 4.11744 50.5024 4.72326C74.1897 5.32908 73.4342 3.21177 77.5892 7.7441C81.7442 12.2764 64.3689 46.6503 64.3689 83.4779C64.3689 120.306 69.1599 136.24 64.3689 155.057C59.5779 173.873 39.6277 175.832 16.9643 175.832C12.5602 175.832 4.30844 164.075 1.21367 154.873C0.201521 151.864 3.50607 150.504 6.2559 152.092C9.02515 153.69 12.6531 155.057 16.9644 155.057C27.352 155.057 42.8386 155.623 42.8386 133.903Z" fill="#F8F3EE"/>
+          </svg>
+        </div>
+        <p class="footer__tagline">Yoga · Pilates · Meditación<br />Mendoza, Argentina</p>
+      </div>
+      <nav class="footer__nav">
+        <div class="footer__nav-col">
+          <div class="footer__nav-title">Práctica</div>
+          <a href="horarios.html">Clases y horarios</a>
+          <a href="eventos.html">Eventos</a>
+          <a href="online.html">Clases online</a>
+        </div>
+        <div class="footer__nav-col">
+          <div class="footer__nav-title">Espacio</div>
+          <a href="espacio.html">Alquilar sala</a>
+          <a href="index.html#contacto">Contacto</a>
+          <a href="https://www.instagram.com/joy___yoga" target="_blank">Instagram</a>
+        </div>
+      </nav>
+      <div class="footer__phrase">
+        "Tu práctica no tiene que ser perfecta,<br />solo presente."
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2025 JOY Yoga. Todos los derechos reservados.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('nav--scrolled', window.scrollY > 60);
+    });
+
+    // Mobile menu
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    burger.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+      burger.classList.toggle('open');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        burger.classList.remove('open');
+      });
+    });
+    // Room sliders
+    document.querySelectorAll('.room-slider').forEach(slider => {
+      const track = slider.querySelector('.room-slider__track');
+      const total = slider.querySelectorAll('.room-slider__slide').length;
+      let current = 0;
+
+      function goTo(index) {
+        current = (index + total) % total;
+        track.style.transform = `translateX(-${current * 100}%)`;
+      }
+
+      slider.querySelector('.room-slider__arrow--prev')
+        .addEventListener('click', () => goTo(current - 1));
+      slider.querySelector('.room-slider__arrow--next')
+        .addEventListener('click', () => goTo(current + 1));
+    });
+  </script>
+
+  <!-- Supabase — nav auth state -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      var sb = window.supabase.createClient(
+        'https://xocmwmhxkxxmixtckdsi.supabase.co',
+        'sb_publishable_ey1uJUOMmbVVuntfTtVPpQ_pTJZaI_g'
+      );
+      var navAuth = document.getElementById('nav-auth');
+      sb.auth.getSession().then(function (res) {
+        var session = res.data.session;
+        if (session && session.user) {
+          navAuth.textContent = 'Mi cuenta';
+          navAuth.href = 'cuenta.html';
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
