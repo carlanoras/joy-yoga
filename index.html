@@ -659,7 +659,10 @@
                   '<h3 class="event-featured__title">' + ev.title + '</h3>' +
                   (ev.description ? '<p class="event-featured__desc">' + ev.description + '</p>' : '') +
                   (detailsHtml ? '<div class="event-featured__details">' + detailsHtml + '</div>' : '') +
-                  '<a href="eventos.html" class="btn">Ver todos los eventos</a>' +
+                  '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;">' +
+                    '<a href="https://wa.me/5492615953154?text=Hola!%20Quiero%20inscribirme%20al%20evento%20' + encodeURIComponent(ev.title) + '" target="_blank" class="btn">Inscribirse al evento</a>' +
+                    '<a href="eventos.html" style="font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--graphite-mid);align-self:center;">Ver todos →</a>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
             '</div>';

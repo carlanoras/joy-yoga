@@ -275,10 +275,7 @@
     // Nav scroll
     const nav = document.getElementById('nav');
     window.addEventListener('scroll', () => {
-      const heroEl = document.querySelector('.hero');
-      const scrollThreshold = heroEl ? heroEl.offsetHeight * 0.55 : 40;
-      nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold);
-      window.addEventListener('scroll', () => nav.classList.toggle('nav--scrolled', window.scrollY > scrollThreshold));
+      nav.classList.toggle('nav--scrolled', window.scrollY > 60);
     });
 
     // Mobile menu
@@ -342,11 +339,11 @@
         }
 
         container.innerHTML = events.map(function (ev) {
+          var waMsg = 'Hola!%20Quiero%20inscribirme%20al%20evento%20' + encodeURIComponent(ev.title);
+          var waLink = ev.whatsapp_url || ('https://wa.me/5492615953154?text=' + waMsg);
           var ctaBtn = ev.is_full
             ? '<button class="btn btn--sm" disabled style="opacity:0.5;cursor:not-allowed;">Cupo lleno</button>'
-            : (ev.whatsapp_url
-                ? '<a href="' + ev.whatsapp_url + '" target="_blank" class="btn btn--sm">Inscribirme</a>'
-                : '');
+            : '<a href="' + waLink + '" target="_blank" class="btn btn--sm">Inscribirse al evento</a>';
 
           return '<div class="evento-item">' +
             '<div class="evento-item__img-wrap">' +
